@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Navbar from "./Navbar";
-import API from "../../services/api"; // Ensure this points to your axios instance
+import API from "../../services/api"; 
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./styles/userdashboard.css";
 
 function UserDashboard() {
@@ -8,9 +9,25 @@ function UserDashboard() {
   const [destination, setDestination] = useState("");
   const [travelDate, setTravelDate] = useState("");
   const [flights, setFlights] = useState([]);
+  const [airports, setAirports] = useState([]); 
+  const [selectedFlightTrips, setSelectedFlightTrips] = useState([]);
+  const [showSchedule, setShowSchedule] = useState(false);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [isEditing, setIsEditing] = useState(true); // Tracks if the form is open or summarized
+  const [isEditing, setIsEditing] = useState(true);
+
+  // 1. Fetch Airports for Dropdowns on Load
+  useEffect(() => {
+    const fetchAirports = async () => {
+      try {
+        const response = await API.get("/Admin/AllAirports");
+        setAirports(response.data);
+      } catch (error) {
+        console.error("Error fetching airports:", error);
+      }
+    };
+    fetchAirports();
+  }, []);
 
   const swapCities = () => {
     const temp = source;
@@ -18,65 +35,54 @@ function UserDashboard() {
     setDestination(temp);
   };
 
-  // ✅ FORMAT DATE FIX
-  const formatDate = (date) => {
-    if (!date) return null;
-    const d = new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`; // yyyy-MM-dd
-  };
-
+  // 2. Search Flights + Fetch Timings + Sort by Time
   const handleSearch = async () => {
-    if (!source || !destination) {
-      alert("Please enter both Source and Destination cities");
-      return;
-    }
-    const selectedDate = new Date(travelDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // Reset time to compare only dates
-
-    if (!travelDate) {
-      alert("Please select a travel date");
-      return;
-    }
-
-    if (selectedDate < today) {
-      alert("You cannot select a date in the past!");
+    if (!source || !destination || !travelDate) {
+      alert("Please select Source, Destination, and Travel Date");
       return;
     }
 
     setLoading(true);
-
     try {
-      const formattedDate = formatDate(travelDate); // ✅ use formatted date
-
-      console.log("Sending:", source, destination, formattedDate);
-
-      const response = await API.get("/Admin/search", {
-        params: {
-          source: source,
-          destination: destination,
-          // date: formattedDate, // Uncomment if backend requires date
-        },
+      // Fetch flights matching the route
+      const flightResponse = await API.get("/Admin/search", {
+        params: { source, destination },
       });
 
-      console.log("Response:", response.data);
+      // Fetch all trips to map timings to these flights
+      const tripResponse = await API.get("/Admin/trips");
+      const allTrips = tripResponse.data;
 
-      setFlights(response.data);
+      // Map trips to flights and sort by earliest departure
+      const combinedData = flightResponse.data.map((flight) => {
+        const flightTrips = allTrips
+          .filter((t) => t.flight.flightId === flight.flightId)
+          .sort((a, b) => a.departureTime.localeCompare(b.departureTime));
+
+        return { ...flight, trips: flightTrips };
+      });
+
+      // ✅ Final Sort: Earliest Departure First
+      combinedData.sort((a, b) => {
+        const timeA = a.trips[0]?.departureTime || "99:99";
+        const timeB = b.trips[0]?.departureTime || "99:99";
+        return timeA.localeCompare(timeB);
+      });
+
+      setFlights(combinedData);
       setSearched(true);
-      setIsEditing(false); // ✅ Collapse the search bar into one line
+      setIsEditing(false);
     } catch (error) {
       console.error("Error fetching flights:", error);
-      alert("Failed to fetch flights. Check if backend is running.");
+      alert("No flights found for this route.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleModify = () => {
-    setIsEditing(true); // ✅ Show the input form again
+  const viewSchedule = (flight) => {
+    setSelectedFlightTrips(flight.trips || []);
+    setShowSchedule(true);
   };
 
   return (
@@ -86,18 +92,21 @@ function UserDashboard() {
       <div className="search-container">
         <div className="search-card">
           
-          {/* --- SEARCH HEADER / FORM SECTION --- */}
           {isEditing ? (
             <div className="search-form-grid">
               <div className="location-inputs">
                 <div className="input-group">
-                  <label>Source</label>
-                  <input
-                    type="text"
-                    placeholder="Enter departure city"
+                  <label className="text-dark fw-bold">From</label>
+                  <select 
+                    className="form-select-custom"
                     value={source}
                     onChange={(e) => setSource(e.target.value)}
-                  />
+                  >
+                    <option value="">Select Origin</option>
+                    {airports.map(ap => (
+                      <option key={ap.airportId} value={ap.airportCode}>{ap.city} ({ap.airportCode})</option>
+                    ))}
+                  </select>
                 </div>
 
                 <button className="swap-btn" onClick={swapCities} title="Swap Cities">
@@ -105,24 +114,29 @@ function UserDashboard() {
                 </button>
 
                 <div className="input-group">
-                  <label>Destination</label>
-                  <input
-                    type="text"
-                    placeholder="Enter destination city"
+                  <label className="text-dark fw-bold">To</label>
+                  <select 
+                    className="form-select-custom"
                     value={destination}
                     onChange={(e) => setDestination(e.target.value)}
-                  />
+                  >
+                    <option value="">Select Destination</option>
+                    {airports.map(ap => (
+                      <option key={ap.airportId} value={ap.airportCode}>{ap.city} ({ap.airportCode})</option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
               <div className="date-input-row">
                 <div className="input-group">
-                  <label>Travel Date</label>
+                  <label className="text-dark fw-bold">Travel Date</label>
                   <input
                     type="date"
-                    className="date-picker"
+                    className="date-picker form-control"
                     value={travelDate}
                     onChange={(e) => setTravelDate(e.target.value)}
+                    min={new Date().toISOString().split("T")[0]}
                   />
                 </div>
               </div>
@@ -132,115 +146,120 @@ function UserDashboard() {
               </button>
             </div>
           ) : (
-            /* --- ONE LINE SUMMARY BAR (Visible after Search) --- */
             <div className="search-summary-bar">
               <div className="summary-content">
                 <div className="summary-block">
-                  <span className="summary-label">From:</span>
                   <span className="summary-value">{source}</span>
                 </div>
                 <div className="summary-arrow">→</div>
                 <div className="summary-block">
-                  <span className="summary-label">To:</span>
                   <span className="summary-value">{destination}</span>
                 </div>
                 <div className="summary-divider">|</div>
                 <div className="summary-block">
-                  <span className="summary-label">Date:</span>
                   <span className="summary-value">{travelDate}</span>
                 </div>
               </div>
-              <button className="modify-btn" onClick={handleModify}>
+              <button className="modify-btn" onClick={() => setIsEditing(true)}>
                 Modify Search
               </button>
             </div>
           )}
 
-          {/* RESULTS SECTION - APPEARS BELOW SEARCH BAR */}
           {searched && !isEditing && (
-            <div className="results-area">
-              <div className="results-header">
-                <h3>Flights from {source} to {destination}</h3>
-                <span className="results-count">{flights.length} Available</span>
+            <div className="results-area mt-4">
+              <div className="results-header d-flex justify-content-between align-items-center mb-4">
+                <h3 className="fw-bold">Available Flight Options</h3>
+                <span className="badge bg-primary px-3 py-2">{flights.length} Flights Found</span>
               </div>
 
               {flights.length > 0 ? (
-                flights.map((f) => (
-                  <div key={f.flightId} className="flight-strip">
-                    <div className="airline-col">
-                      <div className="airline-logo-box">
-                        {f.airline.airlineName.substring(0, 2).toUpperCase()}
-                      </div>
-                      <div>
-                        <p className="bold-text">{f.airline.airlineName}</p>
-                        <p className="sub-text">{f.flightNumber}</p>
-                      </div>
-                    </div>
+                flights.map((f) => {
+                  const firstTrip = f.trips[0];
+                  const lastTrip = f.trips[f.trips.length - 1];
 
-                    <div className="route-col">
-                      <div className="node">
-                        <p className="time">Daily</p>
-                        <p className="city-code">{f.sourceAirport.airportCode}</p>
+                  return (
+                    <div key={f.flightId} className="flight-strip shadow-sm mb-3">
+                      <div className="airline-col">
+                        <div className="airline-logo-box">
+                          {f.airline.airlineName.substring(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <p className="bold-text m-0">{f.airline.airlineName}</p>
+                          <p className="sub-text m-0">{f.flightNumber}</p>
+                        </div>
                       </div>
-                      <div className="duration-line">
-                        <span className="duration">{travelDate || "Scheduled"}</span>
-                        <div className="line"></div>
-                        <span className="plane-icon">✈</span>
+                      
+                      {/* ✅ TIMINGS DISPLAYED IN ROUTE SECTION */}
+                      <div className="route-col d-flex align-items-center justify-content-center gap-4">
+                         <div className="text-center">
+                            <p className="time-display m-0">{firstTrip ? firstTrip.departureTime.substring(0, 5) : "--:--"}</p>
+                            <p className="city-code m-0">{f.sourceAirport.airportCode}</p>
+                            <p className="sub-text m-0">{f.sourceAirport.city}</p>
+                         </div>
+                         <div className="duration-line flex-grow-1 text-center">
+                            <span className="plane-icon">✈</span>
+                            <div className="line"></div>
+                            <span className="non-stop-label">{f.trips.length > 1 ? `${f.trips.length} Legs` : "Non-stop"}</span>
+                         </div>
+                         <div className="text-center">
+                            <p className="time-display m-0">{lastTrip ? lastTrip.arrivalTime.substring(0, 5) : "--:--"}</p>
+                            <p className="city-code m-0">{f.destinationAirport.airportCode}</p>
+                            <p className="sub-text m-0">{f.destinationAirport.city}</p>
+                         </div>
                       </div>
-                      <div className="node">
-                        <p className="time">Arrival</p>
-                        <p className="city-code">{f.destinationAirport.airportCode}</p>
-                      </div>
-                    </div>
 
-                    <div className="price-col">
-                      <p className="price">₹ 3,500</p>
-                      <button className="book-now-btn">Book Now</button>
+                      <div className="price-col text-end">
+                        <p className="price m-0">₹ 3,500</p>
+                        <div className="d-flex flex-column gap-1">
+                          <button className="btn btn-link btn-sm text-decoration-none" onClick={() => viewSchedule(f)}>View Schedule</button>
+                          <button className="book-now-btn">Book Now</button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               ) : (
-                !loading && (
-                  <div className="no-flights-box">
-                    <p>No flights found for this route. Try "Bangalore" to "Mysore".</p>
-                  </div>
-                )
+                <div className="no-flights-box text-center p-5">
+                  <h4>No flights found for this route.</h4>
+                </div>
               )}
-            </div>
-          )}
-
-          {/* STATS SECTION - ONLY SHOWS BEFORE FIRST SEARCH */}
-          {!searched && (
-            <div className="stats-section">
-              <div className="stat-card">
-                <span className="stat-icon">✈️</span>
-                <h3>150+</h3>
-                <p>Flights Available</p>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon">😊</span>
-                <h3>20M+</h3>
-                <p>Happy Customers</p>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon">🌍</span>
-                <h3>120+</h3>
-                <p>Airports Covered</p>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon">🏆</span>
-                <h3>15+</h3>
-                <p>Airline Partners</p>
-              </div>
-              <div className="stat-card">
-                <span className="stat-icon">💺</span>
-                <h3>1M+</h3>
-                <p>Seats Booked</p>
-              </div>
             </div>
           )}
         </div>
       </div>
+
+      {/* SCHEDULE MODAL */}
+      {showSchedule && (
+        <div className="custom-modal-overlay">
+          <div className="custom-modal p-0 overflow-hidden">
+            <div className="modal-header-blue p-3 d-flex justify-content-between align-items-center">
+              <h5 className="m-0 text-white">Flight Journey Timeline</h5>
+              <button className="close-x" onClick={() => setShowSchedule(false)}>✕</button>
+            </div>
+            <div className="p-4 bg-white">
+              {selectedFlightTrips.length > 0 ? (
+                <div className="timeline-list">
+                  {selectedFlightTrips.map((t, idx) => (
+                    <div key={t.tripId} className="timeline-item d-flex justify-content-between border-bottom py-3">
+                      <div>
+                        <span className="badge bg-secondary me-2">Leg {idx + 1}</span>
+                        <span className="fw-bold">{t.sourceAirport?.airportCode} → {t.destinationAirport?.airportCode}</span>
+                      </div>
+                      <div className="text-end">
+                        <div className="fw-bold text-primary">{t.departureTime.substring(0, 5)} - {t.arrivalTime.substring(0, 5)}</div>
+                        <small className="text-muted">{t.sourceAirport?.city}</small>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center py-4">Direct Flight Schedule.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

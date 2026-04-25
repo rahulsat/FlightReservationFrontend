@@ -121,118 +121,115 @@ const Navbar = () => {
       {/* --- BACKDROP OVERLAY --- */}
       {showProfile && <div className="profile-overlay" onClick={() => setShowProfile(false)}></div>}
 
-      {/* --- PREMIUM PROFILE SIDEBAR (500px) --- */}
-      {showProfile && (
-        <div className="profile-sidebar">
-          <div className="sidebar-header">
-            <div>
-              <h3>Account Settings</h3>
-              <p className="m-0 small opacity-75">Manage your profile and travelers</p>
-            </div>
-            <button className="btn-close-white" onClick={() => setShowProfile(false)}>✕</button>
+      {/* --- SLIDING PROFILE SIDEBAR --- */}
+      <div className={`profile-sidebar ${showProfile ? "open" : ""}`}>
+        <div className="sidebar-header">
+          <div>
+            <h3>Account Settings</h3>
+            <p className="m-0 small opacity-75">Manage your profile and travelers</p>
           </div>
-
-          {loading ? (
-            <div className="text-center p-5">
-              <div className="spinner-border text-primary" role="status"></div>
-              <p className="mt-3">Loading Profile...</p>
-            </div>
-          ) : (
-            <div className="sidebar-body">
-              <div className="section-title"><span>👤</span> Personal Details</div>
-              
-              <form onSubmit={handleUpdateProfile} className="profile-form">
-                <div className="form-group-custom">
-                  <label>Email Address</label>
-                  <input type="text" className="form-control-custom bg-light" value={userData.email} disabled />
-                </div>
-
-                <div className="form-group-custom">
-                  <label>Full Name</label>
-                  <input 
-                    type="text" className="form-control-custom" 
-                    value={userData.name} 
-                    disabled={!isEditingProfile} 
-                    onChange={(e)=>setUserData({...userData, name: e.target.value})} 
-                  />
-                </div>
-
-                <div className="row">
-                  <div className="col-md-7">
-                    <div className="form-group-custom">
-                      <label>Phone Number</label>
-                      <input 
-                        type="text" className="form-control-custom" 
-                        value={userData.phoneNumber} 
-                        disabled={!isEditingProfile} 
-                        onChange={(e)=>setUserData({...userData, phoneNumber: e.target.value})} 
-                      />
-                    </div>
-                  </div>
-                  <div className="col-md-5">
-                    <div className="form-group-custom">
-                      <label>Age</label>
-                      <input 
-                        type="number" className="form-control-custom" 
-                        value={userData.age} 
-                        disabled={!isEditingProfile} 
-                        onChange={(e)=>setUserData({...userData, age: e.target.value})} 
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {!isEditingProfile ? (
-                  <button type="button" className="btn btn-edit-toggle w-100" onClick={() => setIsEditingProfile(true)}>
-                    Edit Profile Details
-                  </button>
-                ) : (
-                  <div className="d-flex gap-2">
-                    <button type="submit" className="btn btn-save-custom w-100">Save Changes</button>
-                    <button type="button" className="btn btn-cancel-custom w-100" onClick={() => setIsEditingProfile(false)}>Cancel</button>
-                  </div>
-                )}
-              </form>
-
-              <hr className="my-4" />
-
-              <div className="section-title"><span>👨‍👩‍👧‍👦</span> Saved Members</div>
-              <div className="member-container">
-                {userData.addMembers.length > 0 ? userData.addMembers.map(m => (
-                  <div key={m.memberId} className="member-card-modern">
-                    <div className="m-info">
-                      <h6>{m.name}</h6>
-                      <span>Age: {m.age} | {m.phoneNumber}</span>
-                    </div>
-                    <button className="delete-icon-btn" onClick={() => deleteMember(m.memberId)}>🗑️</button>
-                  </div>
-                )) : <p className="text-muted small">No members added yet.</p>}
-              </div>
-
-              {/* Add Member Mini-Form */}
-              <div className="add-member-box mt-4">
-                <h6>Add New Traveler</h6>
-                <div className="row g-2">
-                  <div className="col-12">
-                    <input type="text" className="form-control-custom mb-2" placeholder="Member Name" value={newMember.name} onChange={e=>setNewMember({...newMember, name: e.target.value})} />
-                  </div>
-                  <div className="col-4">
-                    <input type="number" className="form-control-custom" placeholder="Age" value={newMember.age} onChange={e=>setNewMember({...newMember, age: e.target.value})} />
-                  </div>
-                  <div className="col-8">
-                    <input type="text" className="form-control-custom" placeholder="Phone" value={newMember.phoneNumber} onChange={e=>setNewMember({...newMember, phoneNumber: e.target.value})} />
-                  </div>
-                </div>
-                <button className="btn btn-dark w-100 mt-3" onClick={handleAddMember}>+ Add Member</button>
-              </div>
-            </div>
-          )}
-          
-          <div className="sidebar-footer">
-            <button className="btn-logout-modern" onClick={handleLogout}>Logout Account</button>
-          </div>
+          <button className="btn-close-white" onClick={() => setShowProfile(false)}>✕</button>
         </div>
-      )}
+
+        {loading ? (
+          <div className="text-center p-5">
+            <div className="spinner-border text-primary" role="status"></div>
+            <p className="mt-3">Loading Profile...</p>
+          </div>
+        ) : (
+          <div className="sidebar-body">
+            <div className="section-title"><span>👤</span> Personal Details</div>
+            
+            <form onSubmit={handleUpdateProfile} className="profile-form">
+              <div className="form-group-custom">
+                <label>Email Address</label>
+                <input type="text" className="form-control-custom bg-light" value={userData.email} disabled />
+              </div>
+
+              <div className="form-group-custom">
+                <label>Full Name</label>
+                <input 
+                  type="text" className="form-control-custom" 
+                  value={userData.name} 
+                  disabled={!isEditingProfile} 
+                  onChange={(e)=>setUserData({...userData, name: e.target.value})} 
+                />
+              </div>
+
+              <div className="row">
+                <div className="col-md-7">
+                  <div className="form-group-custom">
+                    <label>Phone Number</label>
+                    <input 
+                      type="text" className="form-control-custom" 
+                      value={userData.phoneNumber} 
+                      disabled={!isEditingProfile} 
+                      onChange={(e)=>setUserData({...userData, phoneNumber: e.target.value})} 
+                    />
+                  </div>
+                </div>
+                <div className="col-md-5">
+                  <div className="form-group-custom">
+                    <label>Age</label>
+                    <input 
+                      type="number" className="form-control-custom" 
+                      value={userData.age} 
+                      disabled={!isEditingProfile} 
+                      onChange={(e)=>setUserData({...userData, age: e.target.value})} 
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {!isEditingProfile ? (
+                <button type="button" className="btn btn-edit-toggle w-100" onClick={() => setIsEditingProfile(true)}>
+                  Edit Profile Details
+                </button>
+              ) : (
+                <div className="d-flex gap-2">
+                  <button type="submit" className="btn btn-save-custom w-100">Save Changes</button>
+                  <button type="button" className="btn btn-cancel-custom w-100" onClick={() => setIsEditingProfile(false)}>Cancel</button>
+                </div>
+              )}
+            </form>
+
+            <hr className="my-4" />
+
+            <div className="section-title"><span>👨‍👩‍👧‍👦</span> Saved Members</div>
+            <div className="member-container">
+              {userData.addMembers.length > 0 ? userData.addMembers.map(m => (
+                <div key={m.memberId} className="member-card-modern">
+                  <div className="m-info">
+                    <h6>{m.name}</h6>
+                    <span>Age: {m.age} | {m.phoneNumber}</span>
+                  </div>
+                  <button className="delete-icon-btn" onClick={() => deleteMember(m.memberId)}>🗑️</button>
+                </div>
+              )) : <p className="text-muted small">No members added yet.</p>}
+            </div>
+
+            <div className="add-member-box mt-4">
+              <h6>Add New Traveler</h6>
+              <div className="row g-2">
+                <div className="col-12">
+                  <input type="text" className="form-control-custom mb-2" placeholder="Member Name" value={newMember.name} onChange={e=>setNewMember({...newMember, name: e.target.value})} />
+                </div>
+                <div className="col-4">
+                  <input type="number" className="form-control-custom" placeholder="Age" value={newMember.age} onChange={e=>setNewMember({...newMember, age: e.target.value})} />
+                </div>
+                <div className="col-8">
+                  <input type="text" className="form-control-custom" placeholder="Phone" value={newMember.phoneNumber} onChange={e=>setNewMember({...newMember, phoneNumber: e.target.value})} />
+                </div>
+              </div>
+              <button className="btn btn-dark w-100 mt-3" onClick={handleAddMember}>+ Add Member</button>
+            </div>
+          </div>
+        )}
+        
+        <div className="sidebar-footer">
+          <button className="btn-logout-modern" onClick={handleLogout}>Logout Account</button>
+        </div>
+      </div>
     </>
   );
 };

@@ -1,0 +1,260 @@
+/* --- MAIN NAVBAR --- */
+.sky-navbar {
+  background-color: #0066ff !important; /* The exact blue from your image */
+  height: 70px;
+  display: flex;
+  align-items: center;
+  padding: 0 2rem !important;
+  border: none;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* Container to handle the Three-Way Split (Left, Center, Right) */
+.sky-navbar .container-fluid {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Logo Styling */
+.plane-logo {
+  width: 40px;
+  height: auto;
+  filter: brightness(0) invert(1); /* Forces any icon to be pure white */
+  transition: transform 0.3s ease;
+}
+
+.plane-logo:hover {
+  transform: scale(1.1);
+}
+
+/* Navigation Links - Centered Styling */
+.admin-nav-links {
+  display: flex;
+  gap: 35px; /* Spacing between links */
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-nav-links .nav-link {
+  color: white !important;
+  font-weight: 700; /* Bold as per image */
+  font-size: 1.05rem;
+  text-decoration: none;
+  letter-spacing: 0.5px;
+  position: relative;
+  transition: opacity 0.3s ease;
+}
+
+.admin-nav-links .nav-link:hover {
+  opacity: 0.8;
+}
+
+/* Active Link Underline */
+.admin-nav-links .nav-link.active::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background-color: white;
+  border-radius: 2px;
+}
+
+/* Right Side Profile Image */
+.profile-section-trigger {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-section-trigger:active {
+  transform: scale(0.9);
+}
+
+.admin-avatar-img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background-color: #fff;
+  object-fit: cover;
+}
+
+/* --- SIDEBAR & OVERLAY --- */
+
+/* Dark Backdrop */
+.profile-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1040;
+}
+
+/* Sliding Sidebar (500px) */
+.profile-sidebar {
+  position: fixed;
+  top: 0;
+  right: -510px; /* Hidden by default */
+  width: 500px;
+  height: 100vh;
+  background: #ffffff;
+  z-index: 1050;
+  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+  transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-sidebar.open {
+  right: 0; /* Slide in */
+}
+
+/* Sidebar Header */
+.sidebar-header {
+  background: #0f172a; /* Dark Navy for contrast */
+  color: white;
+  padding: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.btn-close-white {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 1.2rem;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Sidebar Scrollable Content */
+.sidebar-body {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+}
+
+.section-title {
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 20px;
+  font-size: 1.1rem;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 10px;
+}
+
+/* Premium Form Inputs */
+.form-group-custom {
+  margin-bottom: 20px;
+}
+
+.form-group-custom label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.form-control-custom {
+  width: 100%;
+  padding: 12px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+
+.form-control-custom:focus {
+  outline: none;
+  border-color: #0066ff;
+  box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+}
+
+.form-control-custom:disabled {
+  background-color: #f8fafc;
+  color: #94a3b8;
+}
+
+/* Buttons */
+.btn-edit-toggle {
+  background-color: #f1f5f9;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+}
+
+.btn-save-custom {
+  background-color: #0066ff;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.btn-cancel-custom {
+  background-color: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* Footer & Logout */
+.sidebar-footer {
+  padding: 25px 30px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.btn-logout-modern {
+  width: 100%;
+  padding: 15px;
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.btn-logout-modern:hover {
+  background-color: #b91c1c;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .profile-sidebar {
+    width: 100%;
+    right: -100%;
+  }
+  .admin-nav-links {
+    display: none; /* Recommended to use a hamburger menu for mobile */
+  }
+}

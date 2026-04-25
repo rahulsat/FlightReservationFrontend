@@ -62,7 +62,7 @@ const handleSubmit = async (e) => {
                 placeholder="Email Address"
                 value={form.email}
                 onChange={handleChange}
-                required
+                
               />
             </div>
             

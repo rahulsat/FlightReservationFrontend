@@ -7,6 +7,10 @@ import Flights from "./components/UserRequired/Flights";
 import Airports from "./components/UserRequired/Airports";
 import Airline from "./components/UserRequired/Airline";
 import Contact from "./components/UserRequired/Contact";
+import Airlines from "./components/AdminRequired/Airlines";
+import Airport from "./components/AdminRequired/Airport";
+import Users from "./components/AdminRequired/Users";
+import Transactions from "./components/AdminRequired/Transactions";
 
 function App() {
   return (
@@ -21,6 +25,10 @@ function App() {
         <Route path="/user/airports"element={<Airports/>}/>
         <Route path="/user/airline"element={<Airline/>}/>
         <Route path="/user/contact"element={<Contact/>}/>
+        <Route path="/admin/airlines"element={<Airlines/>}/>
+        <Route path="/admin/airports"element={<Airport/>}/>
+        <Route path="/admin/transactions"element={<Transactions/>}/>
+        <Route path="/admin/users"element={<Users/>}/>
       </Routes>
     </BrowserRouter>
   );
